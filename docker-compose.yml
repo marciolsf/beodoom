@@ -1,0 +1,67 @@
+version: '3.8'
+
+services:
+  master:
+    build: ./master
+    container_name: beodoom-master
+    hostname: master
+    networks:
+      - beodoom-net
+    ports:
+      - "2222:22"
+    volumes:
+      - ./shared:/shared
+    depends_on:
+      - worker1
+      - worker2
+      - worker3
+
+  worker1:
+    build: ./worker
+    container_name: beodoom-worker1
+    hostname: worker1
+    networks:
+      - beodoom-net
+    volumes:
+      - ./shared:/shared
+
+  worker2:
+    build: ./worker
+    container_name: beodoom-worker2
+    hostname: worker2
+    networks:
+      - beodoom-net
+    volumes:
+      - ./shared:/shared
+
+  worker3:
+    build: ./worker
+    container_name: beodoom-worker3
+    hostname: worker3
+    networks:
+      - beodoom-net
+    volumes:
+      - ./shared:/shared
+
+  doom:
+    image: lscr.io/linuxserver/gzdoom:latest
+    container_name: beodoom-doom
+    hostname: doom-node
+    networks:
+      - beodoom-net
+    ports:
+      - "3000:3000"
+      - "3001:3001"
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=Etc/UTC
+    volumes:
+      - ./doom-config:/config
+      - ./shared:/shared
+    shm_size: "1gb"
+    restart: unless-stopped
+
+networks:
+  beodoom-net:
+    driver: bridge
